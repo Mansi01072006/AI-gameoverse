@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Gamoverse</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <h1>🎮 AI Gamoverse</h1>
+    <p style="color:#6b7280;margin-top:-1rem;margin-bottom:2rem">Pick a game and have fun!</p>
+
+    <!-- Home -->
+    <div id="home">
+      <div class="game-grid">
+        <button class="game-card" onclick="showGame('typing')">⌨️ Typing Speed</button>
+        <button class="game-card" onclick="showGame('memory')">🧠 Memory Game</button>
+        <button class="game-card" onclick="showGame('story')">📖 AI Story Game</button>
+        <button class="game-card" onclick="showGame('tictactoe')">❌ Tic Tac Toe</button>
+        <button class="game-card" onclick="showGame('riddle')">🧩 Riddle Game</button>
+      </div>
+    </div>
+
+    <!-- Typing Game -->
+    <div id="typing" class="hidden">
+      <button class="back-btn" onclick="showHome()">← Back</button>
+      <div class="typing-game">
+        <h2>⌨️ Typing Speed Test</h2>
+
+        <div class="difficulty-btns">
+          <button class="diff-btn active" id="btn-easy" onclick="setDifficulty('easy')">Easy</button>
+          <button class="diff-btn" id="btn-medium" onclick="setDifficulty('medium')">Medium</button>
+          <button class="diff-btn" id="btn-hard" onclick="setDifficulty('hard')">Hard</button>
+        </div>
+
+        <p class="loading hidden" id="loading-text">Generating sentence...</p>
+        <div class="sentence-box" id="sentence-box"></div>
+
+        <textarea
+          id="type-input"
+          class="type-input"
+          rows="3"
+          placeholder="Start typing here..."
+          oninput="handleInput()"
+        ></textarea>
+
+        <div class="live-speed hidden" id="live-speed">
+          <span>⚡ <strong id="live-wpm">0</strong> WPM</span>
+          <span>⏱ <strong id="live-time">0.0</strong>s</span>
+        </div>
+
+        <div class="result hidden" id="result-box">
+          <div class="grade-badge" id="result-grade"></div>
+          <div class="score" id="result-score"></div>
+          <div class="result-stats">
+            <div class="stat">🏁 <span id="r-wpm"></span><small>WPM</small></div>
+            <div class="stat">⏱ <span id="r-time"></span><small>Time</small></div>
+            <div class="stat">🎯 <span id="r-acc"></span><small>Accuracy</small></div>
+            <div class="stat">❌ <span id="r-err"></span><small>Errors</small></div>
+          </div>
+          <button class="retry-btn" onclick="fetchSentence()">Try Again</button>
+        </div>
+
+        <button class="retry-btn" id="new-btn" onclick="fetchSentence()" style="margin-top:1rem">🔄 New Sentence</button>
+      </div>
+    </div>
+
+    <!-- Memory Game -->
+    <div id="memory" class="hidden">
+      <button class="back-btn" onclick="showHome()">← Back</button>
+      <div class="memory-game">
+        <h2>🧠 Memory Game</h2>
+        <p style="color:#94a3b8;font-size:0.9rem">Match all the pairs!</p>
+
+        <div class="mem-level-btns">
+          <button class="diff-btn active" id="mbtn-easy" onclick="setMemLevel('easy')">Easy (4×3)</button>
+          <button class="diff-btn" id="mbtn-medium" onclick="setMemLevel('medium')">Medium (4×4)</button>
+          <button class="diff-btn" id="mbtn-hard" onclick="setMemLevel('hard')">Hard (6×4)</button>
+        </div>
+
+        <div class="mem-info">
+          <span>⏱ <strong id="mem-time">0.0</strong>s</span>
+          <span>❌ Mistakes: <strong id="mem-mistakes">0</strong></span>
+          <span>🃏 Pairs: <strong id="mem-pairs">0</strong> / <strong id="mem-total">0</strong></span>
+        </div>
+
+        <div class="card-grid" id="card-grid"></div>
+
+        <button class="retry-btn" id="mem-start-btn" onclick="startMemory()">▶ Start Game</button>
+
+        <div class="mem-result hidden" id="mem-result">
+          <div class="grade-badge" id="mem-grade"></div>
+          <div class="score" id="mem-score"></div>
+          <div class="result-stats">
+            <div class="stat">⏱ <span id="mr-time"></span><small>Time</small></div>
+            <div class="stat">❌ <span id="mr-mistakes"></span><small>Mistakes</small></div>
+            <div class="stat">🏆 <span id="mr-level"></span><small>Level</small></div>
+          </div>
+          <p class="ai-loading hidden" id="mem-ai-loading">🤖 Analysing your memory...</p>
+          <div class="mem-insight hidden" id="mem-insight">
+            <div class="insight-label">🧠 Memory Insight</div>
+            <div id="insight-text"></div>
+            <div class="insight-label" style="margin-top:0.8rem">💡 Tip</div>
+            <div id="tip-text"></div>
+          </div>
+          <button class="retry-btn" style="margin-top:1rem" onclick="startMemory()">🔄 Play Again</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Story Game -->
+    <div id="story" class="hidden">
+      <button class="back-btn" onclick="showHome()">← Back</button>
+      <div class="story-game">
+        <h2>📖 AI Story Game</h2>
+        <p style="color:#94a3b8;font-size:0.9rem">Pick a genre and build a story together with AI!</p>
+
+        <div class="genre-btns">
+          <button class="diff-btn active" id="sg-horror" onclick="setGenre('horror')">👻 Horror</button>
+          <button class="diff-btn" id="sg-romance" onclick="setGenre('romance')">💕 Romance</button>
+          <button class="diff-btn" id="sg-comedy" onclick="setGenre('comedy')">😂 Comedy</button>
+          <button class="diff-btn" id="sg-scifi" onclick="setGenre('scifi')">🚀 Sci-Fi</button>
+          <button class="diff-btn" id="sg-mystery" onclick="setGenre('mystery')">🔍 Mystery</button>
+        </div>
+
+        <div class="story-box" id="story-box">
+          <p style="color:#64748b">Pick a genre and press "Start Story" to begin...</p>
+        </div>
+
+        <p class="ai-loading hidden" id="story-loading">✍️ AI is writing...</p>
+
+        <div class="story-actions" id="story-actions">
+          <button class="story-btn" onclick="startStory()">▶ Start Story</button>
+        </div>
+
+        <!-- User's turn to write -->
+        <div class="story-input-area hidden" id="story-input-area">
+          <p class="your-turn-label">✍️ Your turn! Add 2-3 lines to continue the story...</p>
+          <textarea id="user-story-input" class="user-story-textarea" rows="3" placeholder="Write your part here..."></textarea>
+          <button class="story-btn" onclick="submitUserPart()">➡️ Submit &amp; Let AI Continue</button>
+        </div>
+
+        <div class="story-turn-info hidden" id="story-turn-info">
+          <span>📜 Turns: <strong id="story-turns">0</strong></span>
+          <span>🎭 Genre: <strong id="story-genre-label">Horror</strong></span>
+          <button class="story-btn reset-btn" style="padding:0.3rem 1rem;font-size:0.85rem" onclick="resetStory()">🔄 New Story</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tic Tac Toe -->
+    <div id="tictactoe" class="hidden">
+      <button class="back-btn" onclick="showHome()">← Back</button>
+      <div class="ttt-game">
+        <h2>❌ Tic Tac Toe</h2>
+
+        <div class="ttt-mode-btns">
+          <button class="diff-btn active" id="ttt-2p" onclick="setTttMode('2p')">👥 2 Players</button>
+          <button class="diff-btn" id="ttt-ai" onclick="setTttMode('ai')">🤖 vs AI</button>
+        </div>
+
+        <div class="ttt-status" id="ttt-status">Player X's turn</div>
+
+        <div class="ttt-board" id="ttt-board">
+          <button class="ttt-cell" onclick="tttMove(0)"></button>
+          <button class="ttt-cell" onclick="tttMove(1)"></button>
+          <button class="ttt-cell" onclick="tttMove(2)"></button>
+          <button class="ttt-cell" onclick="tttMove(3)"></button>
+          <button class="ttt-cell" onclick="tttMove(4)"></button>
+          <button class="ttt-cell" onclick="tttMove(5)"></button>
+          <button class="ttt-cell" onclick="tttMove(6)"></button>
+          <button class="ttt-cell" onclick="tttMove(7)"></button>
+          <button class="ttt-cell" onclick="tttMove(8)"></button>
+        </div>
+
+        <div class="ttt-scores">
+          <div class="ttt-score-box">❌ X <strong id="score-x">0</strong></div>
+          <div class="ttt-score-box draws">🤝 Draws <strong id="score-d">0</strong></div>
+          <div class="ttt-score-box">⭕ O <strong id="score-o">0</strong></div>
+        </div>
+
+        <button class="retry-btn" onclick="resetTtt()">🔄 New Game</button>
+        <p class="ttt-msg hidden" id="ttt-msg"></p>
+      </div>
+    </div>
+
+    <!-- Riddle Game -->
+    <div id="riddle" class="hidden">
+      <button class="back-btn" onclick="showHome()">← Back</button>
+      <div class="riddle-game">
+        <h2>🧩 Riddle Game</h2>
+        <p style="color:#94a3b8;font-size:0.9rem">Can you crack it? 🤔</p>
+
+        <div class="riddle-difficulty">
+          <button class="diff-btn active" id="rd-easy" onclick="setRiddleDiff('easy')">Easy</button>
+          <button class="diff-btn" id="rd-medium" onclick="setRiddleDiff('medium')">Medium</button>
+          <button class="diff-btn" id="rd-hard" onclick="setRiddleDiff('hard')">Hard</button>
+        </div>
+
+        <div class="riddle-box" id="riddle-box">
+          <p style="color:#64748b">Press "New Riddle" to begin!</p>
+        </div>
+
+        <p class="ai-loading hidden" id="riddle-loading">🤔 Generating riddle...</p>
+
+        <div class="riddle-actions">
+          <input type="text" id="riddle-input" class="riddle-input" placeholder="Type your answer here..." onkeydown="if(event.key==='Enter') checkRiddle()" />
+          <div class="riddle-btns">
+            <button class="story-btn" onclick="checkRiddle()">✅ Submit Answer</button>
+            <button class="story-btn reset-btn" onclick="revealAnswer()">🔓 Reveal Answer</button>
+            <button class="story-btn" onclick="fetchRiddle()">🔄 New Riddle</button>
+          </div>
+        </div>
+
+        <div class="riddle-result hidden" id="riddle-result"></div>
+
+        <div class="riddle-stats">
+          <div class="ttt-score-box">✅ <strong id="r-correct">0</strong><small>Correct</small></div>
+          <div class="ttt-score-box draws">❌ <strong id="r-wrong">0</strong><small>Wrong</small></div>
+          <div class="ttt-score-box">🔓 <strong id="r-revealed">0</strong><small>Revealed</small></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
